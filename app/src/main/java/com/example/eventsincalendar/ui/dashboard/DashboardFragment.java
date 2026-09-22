@@ -235,12 +235,96 @@ public class DashboardFragment extends Fragment {
                 return false;
             }
         });
-
+        binding.adContainerView.getViewTreeObserver().addOnGlobalLayoutListener(
+                new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        binding.adContainerView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        mBannerAd = loadBannerAd(getAdSize());
+                    }
+                }
+        );
         //public void setGravity (int gravity, int xOffset, int yOffset);
         addRecord = true;
         return root;
     }
+    private BannerAdSize getAdSize() {
+        final DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+        // Calculate the width of the ad, taking into account the padding in the ad container.
+        int adWidthPixels = binding.adContainerView.getWidth();
+        if (adWidthPixels == 0) {
+            // If the ad hasn't been laid out, default to the full screen width
+            adWidthPixels = displayMetrics.widthPixels;
+        }
+        final int adWidth = Math.round(adWidthPixels / displayMetrics.density);
 
+        return BannerAdSize.sticky(requireActivity(), adWidth);
+    }
+    @NonNull
+    private BannerAdView loadBannerAd(@NonNull final BannerAdSize adSize) {
+        final BannerAdView bannerAd = binding.adContainerView;
+        bannerAd.setAdSize(adSize);
+        //bannerAd.setAdUnitId("R-M-18141747-1");//R-M-18141747-1
+        bannerAd.setBannerAdEventListener(new BannerAdEventListener() {
+            @Override
+            public void onAdLoaded() {
+                // If this callback occurs after the activity is destroyed, you
+                // must call destroy and return or you may get a memory leak.
+                // Note `isDestroyed` is a method on Activity.
+                try {
+                    if (requireActivity().isDestroyed() && mBannerAd != null) {
+                        mBannerAd.destroy();
+                    }
+                }catch (IllegalStateException e) { // обрабатывать исключение
+                    Activity activity = getActivity();
+                    if (isAdded() && activity != null) {
+                        mBannerAd.destroy();
+                        System.out.println("MyApp "+"Error: not attached to an activity "+ e);
+                    }
+
+                }
+                System.out.println("yandex onadloaded");
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull final AdRequestError adRequestError) {
+                // Ad failed to load with AdRequestError.
+                // Attempting to load a new ad from the onAdFailedToLoad() method is strongly discouraged.
+                System.out.println("onAdFailedToLoad");
+            }
+
+            @Override
+            public void onAdClicked() {
+                // Called when a click is recorded for an ad.
+                System.out.println("onAdClicked");
+            }
+
+            //@Override
+            public void onLeftApplication() {
+                // Called when user is about to leave application (e.g., to go to the browser), as a result of clicking on the ad.
+                System.out.println("onLeftApplication");
+            }
+
+            //@Override
+            public void onReturnedToApplication() {
+                // Called when user returned to application after click.
+                System.out.println("onReturnedToApplication");
+            }
+
+            @Override
+            public void onImpression(@Nullable ImpressionData impressionData) {
+                // Called when an impression is recorded for an ad.
+                if (impressionData != null)
+                    System.out.println("onImpression");
+            }
+        });
+        final AdRequest adRequest = new AdRequest.Builder("R-M-18141747-1")
+                // Methods in the AdRequest.Builder class can be used here to specify individual options settings.
+                .build();
+        bannerAd.loadAd(adRequest);
+
+        return bannerAd;
+    }
     private void openPdf () {
         StrictMode.VmPolicy.Builder builder = new StrictMode.VmPolicy.Builder();
         StrictMode.setVmPolicy(builder.build());

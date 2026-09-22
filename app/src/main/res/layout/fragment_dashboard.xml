@@ -19,6 +19,12 @@
         android:textSize="0sp"
         tools:ignore="SmallSp" />
 
+    <com.yandex.mobile.ads.banner.BannerAdView
+        android:id="@+id/ad_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent" />
+    <!-- android:layout_marginBottom="@dimen/car_ui_dialog_icon_size"-->
 
 
     <SearchView
@@ -45,7 +51,7 @@
             <LinearLayout
                 android:id="@+id/lineard"
                 android:layout_width="match_parent"
-                android:layout_height="540dp"
+                android:layout_height="448dp"
                 android:orientation="vertical">
 
                 <EditText
@@ -71,6 +77,7 @@
                     app:layout_constraintTop_toBottomOf="@+id/toolbar"
                     tools:ignore="Autofill,LabelFor,SpeakableTextPresentCheck,VisualLintTextFieldSize" />
             </LinearLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
